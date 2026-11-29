@@ -26,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Theme accentColor="cyan">
           <Navbar />
           <main className="p-5">{children}</main>
-          <ThemePanel></ThemePanel>
+          {/* <ThemePanel></ThemePanel> */}
         </Theme>
       </body>
     </html>
