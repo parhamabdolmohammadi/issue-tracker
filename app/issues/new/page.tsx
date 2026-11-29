@@ -57,7 +57,11 @@ const NewIssuesPage = () => {
         </Callout.Root>
       )}
       <form onSubmit={onSubmit}>
-        <TextField.Root placeholder="Title" {...register("title")}>
+        <TextField.Root
+          className="mb-3"
+          placeholder="Title"
+          {...register("title")}
+        >
           <TextField.Slot>
             {/* <MagnifyingGlassIcon height="16" width="16" /> */}
           </TextField.Slot>
