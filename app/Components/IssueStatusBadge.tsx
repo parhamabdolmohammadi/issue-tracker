@@ -1,4 +1,4 @@
-import { Status } from "@/app/generated/prisma/client";
+import type { Status } from "@/app/generated/prisma/client";
 import { Badge } from "@radix-ui/themes";
 
 // One entry per Status in schema.prisma. Typing it as Record<Status, ...>

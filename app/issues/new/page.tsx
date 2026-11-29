@@ -11,8 +11,7 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createIssueSchema } from "@/app/validationSchemas";
 import z from "zod";
-import ErrorMessage from "@/app/Components/ErrorMessage";
-import Spinner from "@/app/Components/Spinner";
+import { ErrorMessage, Spinner } from "@/app/Components";
 
 type IssueForm = z.infer<typeof createIssueSchema>;
 // SimpleMDE uses browser-only APIs (navigator, document), so it must not be

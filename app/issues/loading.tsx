@@ -1,6 +1,5 @@
 import { Table } from "@radix-ui/themes";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import { Skeleton } from "@/app/Components";
 import IssueActions from "./IssueActions";
 
 // Shown automatically by Next.js while app/issues/page.tsx is loading its data.
