@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Theme accentColor="cyan">
+        <Theme accentColor="violet">
           <Navbar />
           <main className="p-5">{children}</main>
           {/* <ThemePanel></ThemePanel> */}
