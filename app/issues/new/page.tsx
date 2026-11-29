@@ -11,6 +11,7 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createIssueSchema } from "@/app/validationSchemas";
 import z from "zod";
+import ErrorMessage from "@/app/Components/ErrorMessage";
 
 type IssueForm = z.infer<typeof createIssueSchema>;
 // SimpleMDE uses browser-only APIs (navigator, document), so it must not be
@@ -57,11 +58,7 @@ const NewIssuesPage = () => {
             {/* <MagnifyingGlassIcon height="16" width="16" /> */}
           </TextField.Slot>
         </TextField.Root>
-        {errors.title && (
-          <Text color="red" as="p">
-            {errors.title.message}
-          </Text>
-        )}
+        <ErrorMessage>{errors.title?.message}</ErrorMessage>
         <Controller
           name="description"
           control={control}
@@ -69,11 +66,9 @@ const NewIssuesPage = () => {
             <SimpleMDE placeholder="Description" {...field} />
           )}
         />
-        {errors.description && (
-          <Text color="red" as="p">
-            {errors.description.message}
-          </Text>
-        )}
+
+        <ErrorMessage>{errors.description?.message}</ErrorMessage>
+
         <Button>Submit New Issue</Button>
       </form>
     </div>
