@@ -31,3 +31,22 @@ export async function PATCH(
 
   return NextResponse.json(updatedIssue);
 }
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> } // a Promise in Next.js 15+
+) {
+  const { id } = await params;
+
+  const issueId = parseInt(id);
+  if (isNaN(issueId))
+    return NextResponse.json({ error: "Invalid issue id" }, { status: 400 });
+
+  const issue = await prisma.issue.findUnique({ where: { id: issueId } });
+  if (!issue)
+    return NextResponse.json({ error: "Invalid issue" }, { status: 404 });
+
+  await prisma.issue.delete({ where: { id: issue.id } });
+
+  return NextResponse.json({});
+}
