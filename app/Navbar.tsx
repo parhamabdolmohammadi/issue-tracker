@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AiFillBug } from "react-icons/ai";
 import classnames from "classnames";
 import { useSession } from "next-auth/react";
+import { Skeleton } from "@/app/Components";
 import {
   Avatar,
   Box,
@@ -76,7 +77,8 @@ const AuthStatus = () => {
   // "loading" while the session is fetched, then "authenticated" or "unauthenticated".
   const { status, data: session } = useSession();
 
-  if (status === "loading") return null;
+  // Placeholder roughly the size of the "Login" link while the session loads.
+  if (status === "loading") return <Skeleton width="3rem" />;
 
   if (status === "unauthenticated")
     return (
