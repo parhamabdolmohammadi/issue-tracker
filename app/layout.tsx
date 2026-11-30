@@ -5,7 +5,7 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "./Navbar";
 import AuthProvider from "./auth/Provider";
-import { Theme, ThemePanel } from "@radix-ui/themes";
+import { Container, Theme, ThemePanel } from "@radix-ui/themes";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -27,7 +27,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>
           <Theme accentColor="violet">
             <Navbar />
-            <main className="p-5">{children}</main>
+            <main className="p-5">
+              {/* Same Container as the navbar, so the page lines up with it. */}
+              <Container>{children}</Container>
+            </main>
             {/* <ThemePanel></ThemePanel> */}
           </Theme>
         </AuthProvider>
