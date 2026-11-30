@@ -1,6 +1,7 @@
 import prisma from "@/prisma/client";
 import { Box, Grid } from "@radix-ui/themes";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import EditIssueButton from "./EditIssueButton";
 import IssueDetails from "./IssueDetails";
 
@@ -14,6 +15,8 @@ const IssueDetailPage = async ({ params }: Props) => {
   // Non-numeric ids like /issues/abc would make parseInt return NaN,
   // which Prisma rejects, so show the 404 page instead of crashing.
   if (isNaN(parseInt(id))) notFound();
+
+  await connection(); // render at request time (see edit/page.tsx)
 
   const issue = await prisma.issue.findUnique({
     where: { id: parseInt(id) },

@@ -2,8 +2,12 @@ import { Table } from "@radix-ui/themes";
 import prisma from "@/prisma/client";
 import { IssueStatusBadge, Link } from "@/app/Components";
 import IssueActions from "./IssueActions";
+import { connection } from "next/server";
 
 const IssuesPage = async () => {
+  // Render at request time. Prisma calls Date.now() internally, which
+  // cacheComponents otherwise flags as an "unstable value while prerendering".
+  await connection();
   const issues = await prisma.issue.findMany();
 
   return (

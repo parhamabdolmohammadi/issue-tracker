@@ -1,14 +1,3 @@
-import { Box } from "@radix-ui/themes";
-import { Skeleton } from "@/app/Components";
+import IssueFormSkeleton from "../_components/IssueFormSkeleton";
 
-// Mirrors app/issues/new/page.tsx: title input + markdown editor.
-const LoadingNewIssuePage = () => {
-  return (
-    <Box className="max-w-xl">
-      <Skeleton height="2rem" />
-      <Skeleton height="20rem" />
-    </Box>
-  );
-};
-
-export default LoadingNewIssuePage;
+export default IssueFormSkeleton;
