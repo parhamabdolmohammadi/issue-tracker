@@ -5,7 +5,14 @@ import { Suspense } from "react";
 import { AiFillBug } from "react-icons/ai";
 import classnames from "classnames";
 import { useSession } from "next-auth/react";
-import { Box, Container, Flex } from "@radix-ui/themes";
+import {
+  Avatar,
+  Box,
+  Container,
+  DropdownMenu,
+  Flex,
+  Text,
+} from "@radix-ui/themes";
 
 const links = [
   { label: "Dashboard", href: "/" },
@@ -14,7 +21,7 @@ const links = [
 
 const Navbar = () => {
   // "loading" while the session is fetched, then "authenticated" or "unauthenticated".
-  const { status } = useSession();
+  const { status, data: session } = useSession();
 
   return (
     // Tailwind v4's border uses currentColor by default, so set the gray explicitly.
@@ -32,12 +39,42 @@ const Navbar = () => {
               <CurrentNavLinks />
             </Suspense>
           </Flex>
-          <Box className="text-zinc-500 hover:text-zinc-800 transition-colors">
+          <Box>
             {status === "authenticated" && (
-              <Link href="/api/auth/signout">Log out</Link>
+              <DropdownMenu.Root>
+                {/* Avatar passes the trigger's click handler to its inner <img>,
+                    which isn't rendered when the "?" fallback shows. Wrapping it
+                    in a button keeps the menu clickable either way. */}
+                <DropdownMenu.Trigger>
+                  <button className="cursor-pointer rounded-full">
+                    <Avatar
+                      src={session.user?.image ?? undefined}
+                      fallback="?"
+                      size="2"
+                      radius="full"
+                      // Google's image server can refuse requests that send a Referer header.
+                      referrerPolicy="no-referrer"
+                    />
+                  </button>
+                </DropdownMenu.Trigger>
+                <DropdownMenu.Content>
+                  <DropdownMenu.Label>
+                    <Text size="2">{session.user?.email}</Text>
+                  </DropdownMenu.Label>
+                  {/* asChild makes the whole menu item the link. */}
+                  <DropdownMenu.Item asChild>
+                    <Link href="/api/auth/signout">Log out</Link>
+                  </DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu.Root>
             )}
             {status === "unauthenticated" && (
-              <Link href="/api/auth/signin">Login</Link>
+              <Link
+                href="/api/auth/signin"
+                className="text-zinc-500 hover:text-zinc-800 transition-colors"
+              >
+                Login
+              </Link>
             )}
           </Box>
         </Flex>
