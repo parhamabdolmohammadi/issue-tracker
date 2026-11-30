@@ -4,9 +4,13 @@ import Link from "next/link";
 
 const EditIssueButton = ({ issueId }: { issueId: number }) => {
   return (
-    <Button>
-      <Pencil2Icon />
-      <Link href={`/issues/${issueId}/edit`}>Edit Issue</Link>
+    // asChild renders the Button's styles on the Link itself,
+    // so the whole button (icon and padding too) is clickable.
+    <Button asChild>
+      <Link href={`/issues/${issueId}/edit`}>
+        <Pencil2Icon />
+        Edit Issue
+      </Link>
     </Button>
   );
 };

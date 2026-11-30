@@ -9,4 +9,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [Google],
   // Store the session in a signed cookie (JWT) instead of the Session table.
   session: { strategy: "jwt" },
+  callbacks: {
+    // Used by proxy.ts: returning false sends the user to the sign-in page,
+    // and they come back to the page they wanted after logging in.
+    authorized: ({ auth }) => !!auth,
+  },
 });

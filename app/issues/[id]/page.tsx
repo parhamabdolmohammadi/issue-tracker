@@ -1,3 +1,4 @@
+import { auth } from "@/auth";
 import prisma from "@/prisma/client";
 import { Box, Flex, Grid } from "@radix-ui/themes";
 import { notFound } from "next/navigation";
@@ -25,6 +26,9 @@ const IssueDetailPage = async ({ params }: Props) => {
 
   if (!issue) notFound();
 
+  // Auth.js v5's replacement for getServerSession(authOptions).
+  const session = await auth();
+
   return (
     // 1 column on phones; from the `sm` breakpoint up, 5 columns where the
     // details take 4 and the action buttons take 1.
@@ -32,12 +36,15 @@ const IssueDetailPage = async ({ params }: Props) => {
       <Box className="sm:col-span-4">
         <IssueDetails issue={issue} />
       </Box>
-      <Box>
-        <Flex direction="column" gap="4">
-          <EditIssueButton issueId={issue.id} />
-          <DeleteIssueButton issueId={issue.id} />
-        </Flex>
-      </Box>
+      {/* Only logged-in users can edit or delete. */}
+      {session && (
+        <Box>
+          <Flex direction="column" gap="4">
+            <EditIssueButton issueId={issue.id} />
+            <DeleteIssueButton issueId={issue.id} />
+          </Flex>
+        </Box>
+      )}
     </Grid>
   );
 };
