@@ -1,10 +1,9 @@
-import { IssueStatusBadge } from "@/app/Components";
 import prisma from "@/prisma/client";
-import { Box, Button, Card, Flex, Grid, Heading, Text } from "@radix-ui/themes";
+import { Box, Grid } from "@radix-ui/themes";
 import { notFound } from "next/navigation";
-import ReactMarkdown from "react-markdown";
-import { Pencil2Icon } from "@radix-ui/react-icons";
-import Link from "next/link";
+import EditIssueButton from "./EditIssueButton";
+import IssueDetails from "./IssueDetails";
+
 interface Props {
   params: Promise<{ id: string }>;
 }
@@ -20,28 +19,15 @@ const IssueDetailPage = async ({ params }: Props) => {
     where: { id: parseInt(id) },
   });
 
-  if (!issue) {
-    notFound();
-  }
+  if (!issue) notFound();
+
   return (
     <Grid columns={{ initial: "1", md: "2" }} gap="5">
       <Box>
-        <Heading>{issue.title}</Heading>
-        <Flex gap="3" my="2">
-          <IssueStatusBadge status={issue.status} />
-          <Text>{issue.createdAt.toDateString()}</Text>
-        </Flex>
-        {/* `prose` (Tailwind Typography) styles the HTML that ReactMarkdown
-            produces: headings, lists, bold, links, code blocks, etc. */}
-        <Card className="prose max-w-full" mt="4">
-          <ReactMarkdown>{issue.description}</ReactMarkdown>
-        </Card>
+        <IssueDetails issue={issue} />
       </Box>
       <Box>
-        <Button>
-          <Pencil2Icon />
-          <Link href={`/issues/${issue.id}/edit`}>Edit Issue</Link>
-        </Button>
+        <EditIssueButton issueId={issue.id} />
       </Box>
     </Grid>
   );
