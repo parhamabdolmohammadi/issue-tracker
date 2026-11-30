@@ -1,7 +1,7 @@
 import prisma from "@/prisma/client";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import IssueForm from "../../_components/issueForm";
+import DynamicIssueForm from "../../_components/DynamicIssueForm";
 
 interface Props {
   params: Promise<{ id: string }>; // a Promise in Next.js 15+
@@ -21,7 +21,7 @@ const EditIssuePage = async ({ params }: Props) => {
 
   if (!issue) notFound();
 
-  return <IssueForm issue={issue} />;
+  return <DynamicIssueForm issue={issue} />;
 };
 
 export default EditIssuePage;

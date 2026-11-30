@@ -1,8 +1,7 @@
-"use client";
-import IssueForm from "../_components/issueForm";
+import DynamicIssueForm from "../_components/DynamicIssueForm";
 
 const NewIssuePage = () => {
-  return <IssueForm />;
+  return <DynamicIssueForm />;
 };
 
 export default NewIssuePage;

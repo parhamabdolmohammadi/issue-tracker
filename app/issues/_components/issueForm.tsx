@@ -3,7 +3,7 @@
 import type { Issue } from "@/app/generated/prisma/client";
 import { Button, Callout, TextField } from "@radix-ui/themes";
 import { InfoCircledIcon } from "@radix-ui/react-icons";
-import dynamic from "next/dynamic";
+import SimpleMDE from "react-simplemde-editor";
 import "easymde/dist/easymde.min.css";
 import { useForm, Controller } from "react-hook-form";
 import axios from "axios";
@@ -15,13 +15,10 @@ import z from "zod";
 import { ErrorMessage, Spinner } from "@/app/Components";
 
 type IssueFormData = z.infer<typeof createIssueSchema>;
-// SimpleMDE uses browser-only APIs (navigator, document), so it must not be
-// rendered on the server. `ssr: false` only works inside a Client Component.
-const SimpleMDE = dynamic(() => import("react-simplemde-editor"), {
-  ssr: false,
-});
 
 // Pass an `issue` to edit it; leave it out to create a new one.
+// SimpleMDE uses browser-only APIs, so always render this through
+// DynamicIssueForm (which disables server rendering), never directly.
 const IssueForm = ({ issue }: { issue?: Issue }) => {
   const {
     register,
