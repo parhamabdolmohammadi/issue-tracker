@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "./Navbar";
+import AuthProvider from "./auth/Provider";
 import { Theme, ThemePanel } from "@radix-ui/themes";
 
 const inter = Inter({
@@ -23,11 +24,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Theme accentColor="violet">
-          <Navbar />
-          <main className="p-5">{children}</main>
-          {/* <ThemePanel></ThemePanel> */}
-        </Theme>
+        <AuthProvider>
+          <Theme accentColor="violet">
+            <Navbar />
+            <main className="p-5">{children}</main>
+            {/* <ThemePanel></ThemePanel> */}
+          </Theme>
+        </AuthProvider>
       </body>
     </html>
   );
