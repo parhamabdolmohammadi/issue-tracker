@@ -1,6 +1,7 @@
 "use client";
 import type { Status } from "@/app/generated/prisma/client";
 import { Select } from "@radix-ui/themes";
+import { useRouter } from "next/navigation";
 
 // Radix Select doesn't allow "" as an item value, so "All" uses this
 // placeholder value instead of an empty string.
@@ -14,8 +15,17 @@ const statuses: { label: string; value?: Status }[] = [
 ];
 
 const IssueStatusFilter = () => {
+  const router = useRouter();
+
   return (
-    <Select.Root>
+    <Select.Root
+      onValueChange={(status) => {
+        // Put the selected status in the URL (e.g. /issues?status=OPEN);
+        // "All" removes the filter.
+        const query = status === ALL ? "" : `?status=${status}`;
+        router.push("/issues" + query);
+      }}
+    >
       <Select.Trigger placeholder="Filter by status..." />
       <Select.Content>
         {statuses.map((status) => (

@@ -3,12 +3,28 @@ import prisma from "@/prisma/client";
 import { IssueStatusBadge, Link } from "@/app/Components";
 import IssueActions from "./IssueActions";
 import { connection } from "next/server";
+import { Status } from "@/app/generated/prisma/client";
 
-const IssuesPage = async () => {
+interface Props {
+  searchParams: Promise<{ status?: string }>; // a Promise in Next.js 15+
+}
+
+const IssuesPage = async ({ searchParams }: Props) => {
   // Render at request time. Prisma calls Date.now() internally, which
   // cacheComponents otherwise flags as an "unstable value while prerendering".
   await connection();
-  const issues = await prisma.issue.findMany();
+
+  // Only filter by valid statuses; anything else (e.g. ?status=abc) shows all issues.
+  // undefined in a Prisma `where` means "don't filter on this field".
+  const statuses = Object.values(Status);
+  const { status: statusParam } = await searchParams;
+  const status = statuses.includes(statusParam as Status)
+    ? (statusParam as Status)
+    : undefined;
+
+  const issues = await prisma.issue.findMany({
+    where: { status },
+  });
 
   return (
     <div>
