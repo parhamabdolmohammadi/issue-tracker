@@ -1,6 +1,6 @@
 import { Table } from "@radix-ui/themes";
 import prisma from "@/prisma/client";
-import { IssueStatusBadge, Link } from "@/app/Components";
+import { IssueStatusBadge, Link, Pagination } from "@/app/Components";
 import IssueActions from "./IssueActions";
 import { connection } from "next/server";
 import { Issue, Status } from "@/app/generated/prisma/client";
@@ -9,7 +9,11 @@ import { ArrowUpIcon } from "@radix-ui/react-icons";
 
 interface Props {
   // a Promise in Next.js 15+
-  searchParams: Promise<{ status?: string; orderBy?: keyof Issue }>;
+  searchParams: Promise<{
+    status?: string;
+    orderBy?: keyof Issue;
+    page?: string;
+  }>;
 }
 
 // The table columns; `value` is the Issue field each column sorts by.
@@ -42,10 +46,21 @@ const IssuesPage = async ({ searchParams }: Props) => {
     ? { [params.orderBy!]: "asc" as const }
     : undefined;
 
+  // No ?page= (or an invalid one) means page 1.
+  const page = parseInt(params.page ?? "") || 1;
+  const pageSize = 10;
+
+  const where = { status };
+
   const issues = await prisma.issue.findMany({
-    where: { status },
+    where,
     orderBy,
+    skip: (page - 1) * pageSize, // skip the issues on earlier pages
+    take: pageSize, // and return one page's worth
   });
+
+  // Total matching issues (same filter), so Pagination can work out the page count.
+  const issueCount = await prisma.issue.count({ where });
 
   return (
     <div>
@@ -96,6 +111,11 @@ const IssuesPage = async ({ searchParams }: Props) => {
           ))}
         </Table.Body>
       </Table.Root>
+      <Pagination
+        pageSize={pageSize}
+        currentPage={page}
+        itemCount={issueCount}
+      />
     </div>
   );
 };
