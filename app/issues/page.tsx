@@ -34,8 +34,17 @@ const IssuesPage = async ({ searchParams }: Props) => {
     ? (statusParam as Status)
     : undefined;
 
+  // Only sort by one of our columns; anything else (e.g. ?orderBy=abc) is ignored,
+  // so Prisma returns the issues in its default order.
+  const orderBy = columns
+    .map((column) => column.value)
+    .includes(params.orderBy!)
+    ? { [params.orderBy!]: "asc" as const }
+    : undefined;
+
   const issues = await prisma.issue.findMany({
     where: { status },
+    orderBy,
   });
 
   return (
