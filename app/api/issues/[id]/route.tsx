@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import prisma from "@/prisma/client";
 import { NextRequest, NextResponse } from "next/server";
-import { createIssueSchema } from "@/app/validationSchemas";
+import { patchIssueSchema } from "@/app/validationSchemas";
 
 export async function PATCH(
   request: NextRequest,
@@ -13,9 +13,20 @@ export async function PATCH(
   const { id } = await params;
   const body = await request.json();
 
-  const validation = createIssueSchema.safeParse(body);
+  const validation = patchIssueSchema.safeParse(body);
   if (!validation.success)
     return NextResponse.json(validation.error.format(), { status: 400 });
+
+  const { title, description, assignedToUserId } = validation.data;
+
+  // If assigning, make sure the user exists (null means unassign, no check needed).
+  if (assignedToUserId) {
+    const user = await prisma.user.findUnique({
+      where: { id: assignedToUserId },
+    });
+    if (!user)
+      return NextResponse.json({ error: "Invalid user." }, { status: 400 });
+  }
 
   const issueId = parseInt(id);
   if (isNaN(issueId))
@@ -27,10 +38,8 @@ export async function PATCH(
 
   const updatedIssue = await prisma.issue.update({
     where: { id: issue.id },
-    data: {
-      title: validation.data.title,
-      description: validation.data.description,
-    },
+    // Fields left out of the request are undefined, and Prisma leaves those unchanged.
+    data: { title, description, assignedToUserId },
   });
 
   return NextResponse.json(updatedIssue);
