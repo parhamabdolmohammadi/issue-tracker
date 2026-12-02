@@ -6,11 +6,14 @@ interface Props {
   children: string;
 }
 
+// Radix styling + Next.js client-side navigation.
+// `asChild` makes RadixLink pass its styles to NextLink's <a> instead of
+// rendering its own, which replaces the deprecated `legacyBehavior`.
 const Link = ({ href, children }: Props) => {
   return (
-    <NextLink href={href} passHref legacyBehavior>
-      <RadixLink>{children}</RadixLink>
-    </NextLink>
+    <RadixLink asChild>
+      <NextLink href={href}>{children}</NextLink>
+    </RadixLink>
   );
 };
 
