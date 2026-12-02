@@ -11,35 +11,28 @@ import toast, { Toaster } from "react-hot-toast";
 const UNASSIGNED = "unassigned";
 
 const AssigneeSelect = ({ issue }: { issue: Issue }) => {
-  const {
-    data: users,
-    error,
-    isLoading,
-  } = useQuery<User[]>({
-    queryKey: ["users"], // identifies this data in React Query's cache
-    queryFn: () => axios.get<User[]>("/api/users").then((res) => res.data),
-    staleTime: 60 * 1000, // treat the list as fresh for 60s, so no refetch in that time
-    retry: 3, // retry a failed request up to 3 times
-  });
+  const { data: users, error, isLoading } = useUsers();
 
   if (isLoading) return <Skeleton />;
 
   // Assigning is optional, so if users can't be loaded just hide the dropdown.
   if (error) return null;
 
+  const assignIssue = (userId: string) => {
+    axios
+      .patch("/api/issues/" + issue.id, {
+        assignedToUserId: userId === UNASSIGNED ? null : userId,
+      })
+      .catch(() => {
+        toast.error("Changes could not be saved.");
+      });
+  };
+
   return (
     <>
       <Select.Root
         defaultValue={issue.assignedToUserId || UNASSIGNED}
-        onValueChange={(userId) => {
-          axios
-            .patch("/api/issues/" + issue.id, {
-              assignedToUserId: userId === UNASSIGNED ? null : userId,
-            })
-            .catch(() => {
-              toast.error("Changes could not be saved.");
-            });
-        }}
+        onValueChange={assignIssue}
       >
         <Select.Trigger placeholder="Assign..."></Select.Trigger>
         <Select.Content>
@@ -59,5 +52,14 @@ const AssigneeSelect = ({ issue }: { issue: Issue }) => {
     </>
   );
 };
+
+// Custom hook: hides the React Query details so the component just asks for users.
+const useUsers = () =>
+  useQuery<User[]>({
+    queryKey: ["users"], // identifies this data in React Query's cache
+    queryFn: () => axios.get<User[]>("/api/users").then((res) => res.data),
+    staleTime: 60 * 1000, // treat the list as fresh for 60s, so no refetch in that time
+    retry: 3, // retry a failed request up to 3 times
+  });
 
 export default AssigneeSelect;
