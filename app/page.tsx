@@ -2,6 +2,7 @@ import prisma from "@/prisma/client";
 import { Flex } from "@radix-ui/themes";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import IssueChart from "./IssueChart";
 import IssueSummary from "./IssueSummary";
 import LatestIssues from "./LatestIssues";
 
@@ -28,6 +29,7 @@ const Dashboard = async () => {
   return (
     <Flex direction="column" gap="5">
       <IssueSummary open={open} inProgress={inProgress} closed={closed} />
+      <IssueChart open={open} inProgress={inProgress} closed={closed} />
       <LatestIssues />
     </Flex>
   );
