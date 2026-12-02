@@ -1,25 +1,12 @@
-import { Pagination } from "@/app/Components";
 import { Suspense } from "react";
+import LatestIssues from "./LatestIssues";
 
-interface Props {
-  searchParams: Promise<{ page?: string }>; // a Promise in Next.js 15+
-}
-
-// Temporary: render Pagination here to try it out (as in the lesson).
-// Reading the URL (searchParams / useSearchParams) happens at request time,
-// and cacheComponents requires that to be inside a Suspense boundary.
-export default function Home({ searchParams }: Props) {
+export default function Home() {
   return (
+    // LatestIssues reads from the database at request time, and
+    // cacheComponents requires that to be inside a Suspense boundary.
     <Suspense>
-      <HomePagination searchParams={searchParams} />
+      <LatestIssues />
     </Suspense>
   );
 }
-
-const HomePagination = async ({ searchParams }: Props) => {
-  const { page } = await searchParams;
-  // No ?page= in the URL means page 1.
-  const currentPage = parseInt(page ?? "") || 1;
-
-  return <Pagination itemCount={100} pageSize={10} currentPage={currentPage} />;
-};
