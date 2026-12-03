@@ -4,6 +4,7 @@ import { Box, Flex, Grid } from "@radix-ui/themes";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { cache } from "react";
 import DeleteIssueButton from "./DeleteIssueButton";
 import EditIssueButton from "./EditIssueButton";
 import IssueDetails from "./IssueDetails";
@@ -12,6 +13,13 @@ import AssigneeSelect from "./AsigneeSelect";
 interface Props {
   params: Promise<{ id: string }>;
 }
+
+// Both the page and generateMetadata need the issue. React's cache() remembers
+// the result for the current request, so the second call with the same id
+// reuses it instead of querying the database again.
+const fetchIssue = cache((issueId: number) =>
+  prisma.issue.findUnique({ where: { id: issueId } })
+);
 
 const IssueDetailPage = async ({ params }: Props) => {
   const { id } = await params;
@@ -22,9 +30,7 @@ const IssueDetailPage = async ({ params }: Props) => {
 
   await connection(); // render at request time (see edit/page.tsx)
 
-  const issue = await prisma.issue.findUnique({
-    where: { id: parseInt(id) },
-  });
+  const issue = await fetchIssue(parseInt(id));
 
   if (!issue) notFound();
 
@@ -61,9 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   await connection(); // same reason as in the page above
 
-  const issue = await prisma.issue.findUnique({
-    where: { id: parseInt(id) },
-  });
+  const issue = await fetchIssue(parseInt(id));
 
   return {
     title: issue?.title,
