@@ -1,5 +1,6 @@
 import prisma from "@/prisma/client";
 import { Flex, Grid } from "@radix-ui/themes";
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import IssueChart from "./IssueChart";
@@ -37,4 +38,10 @@ const Dashboard = async () => {
       <LatestIssues />
     </Grid>
   );
+};
+
+// Shown in the browser tab and in search results.
+export const metadata: Metadata = {
+  title: "Issue Tracker - Dashboard",
+  description: "View a summary of project issues",
 };

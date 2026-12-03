@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import prisma from "@/prisma/client";
 import { Box, Flex, Grid } from "@radix-ui/themes";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import DeleteIssueButton from "./DeleteIssueButton";
@@ -52,3 +53,20 @@ const IssueDetailPage = async ({ params }: Props) => {
 };
 
 export default IssueDetailPage;
+
+// Metadata that depends on the issue, so it's generated per request.
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  if (isNaN(parseInt(id))) return {}; // the page shows a 404 for these
+
+  await connection(); // same reason as in the page above
+
+  const issue = await prisma.issue.findUnique({
+    where: { id: parseInt(id) },
+  });
+
+  return {
+    title: issue?.title,
+    description: "Details of issue " + issue?.id,
+  };
+}

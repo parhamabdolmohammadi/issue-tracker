@@ -2,6 +2,7 @@ import { Pagination } from "@/app/Components";
 import { Status } from "@/app/generated/prisma/client";
 import prisma from "@/prisma/client";
 import { Flex } from "@radix-ui/themes";
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import IssueActions from "./IssueActions";
 import IssueTable, { columnNames, IssueQuery } from "./IssueTable";
@@ -60,3 +61,8 @@ const IssuesPage = async ({ searchParams }: Props) => {
 };
 
 export default IssuesPage;
+
+export const metadata: Metadata = {
+  title: "Issue Tracker - Issue List",
+  description: "View all project issues",
+};
