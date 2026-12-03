@@ -11,6 +11,7 @@ const createPrismaClient = () => {
     password: decodeURIComponent(url.password),
     database: url.pathname.slice(1),
     connectionLimit: 5,
+    ssl: url.searchParams.has("sslaccept") ? true : undefined,
   });
 
   return new PrismaClient({ adapter });
