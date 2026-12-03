@@ -1,5 +1,5 @@
 import prisma from "@/prisma/client";
-import { Flex } from "@radix-ui/themes";
+import { Flex, Grid } from "@radix-ui/themes";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import IssueChart from "./IssueChart";
@@ -27,10 +27,14 @@ const Dashboard = async () => {
   const closed = await prisma.issue.count({ where: { status: "CLOSED" } });
 
   return (
-    <Flex direction="column" gap="5">
-      <IssueSummary open={open} inProgress={inProgress} closed={closed} />
-      <IssueChart open={open} inProgress={inProgress} closed={closed} />
+    // 1 column on small screens; from `md` up, 2 columns:
+    // summary + chart on the left, latest issues on the right.
+    <Grid columns={{ initial: "1", md: "2" }} gap="5">
+      <Flex direction="column" gap="5">
+        <IssueSummary open={open} inProgress={inProgress} closed={closed} />
+        <IssueChart open={open} inProgress={inProgress} closed={closed} />
+      </Flex>
       <LatestIssues />
-    </Flex>
+    </Grid>
   );
 };
